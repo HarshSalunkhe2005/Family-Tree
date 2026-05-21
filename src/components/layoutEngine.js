@@ -258,12 +258,19 @@ export function computeLayout(members) {
     currentRootX += getUnitWidth(u) + H_GAP;
   });
 
-  // Build final node list
-  const nodes = members.map(m => ({
+  // Build final node list (with animation index based on level for staggered entrance)
+  const nodes = members.map((m, idx) => ({
     id: m.id,
     type: 'familyNode',
     position: positions[m.id] || { x: 0, y: 0 },
-    data: { label: m.name, gender: m.gender, place: m.place, phone: m.phone },
+    data: {
+      label: m.name,
+      gender: m.gender,
+      place: m.place,
+      phone: m.phone,
+      animIndex: (level[m.id] || 0) * 3 + idx % 5,
+      highlighted: false,
+    },
     draggable: false,
   }));
 

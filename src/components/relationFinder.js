@@ -73,6 +73,18 @@ function bfsPath(adj, startId, endId) {
   return null; // no path found
 }
 
+// ─── Exported path finder (for highlighting) ───
+
+export function getPathBetween(members, idA, idB) {
+  if (!idA || !idB || idA === idB) return [];
+  const { adj, byId } = buildGraph(members);
+  if (!byId[idA] || !byId[idB]) return [];
+  const path = bfsPath(adj, idA, idB);
+  if (!path) return [];
+  // Return all node IDs in the path including start and end
+  return [idA, ...path.map(p => p.to)];
+}
+
 // ─── Main Function ───
 
 export function getRelationship(members, idA, idB, language = 'en') {

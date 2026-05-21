@@ -1,5 +1,10 @@
 <template>
-  <div :class="['family-node', genderClass]" @mouseenter="hovered = true" @mouseleave="hovered = false">
+  <div
+    :class="['family-node', genderClass, { highlighted: data.highlighted, 'pulse-glow': data.highlighted }]"
+    :style="nodeStyle"
+    @mouseenter="hovered = true"
+    @mouseleave="hovered = false"
+  >
     <Handle type="target" :position="Position.Top" id="top" class="invisible-handle" />
 
     <div class="node-body">
@@ -15,6 +20,9 @@
       </div>
     </div>
 
+    <!-- Highlight glow overlay -->
+    <div v-if="data.highlighted" class="highlight-ring" />
+
     <Handle type="source" :position="Position.Bottom" id="bottom" class="invisible-handle" />
     <Handle type="source" :position="Position.Right" id="right" class="invisible-handle" />
     <Handle type="target" :position="Position.Left" id="left" class="invisible-handle" />
@@ -22,11 +30,31 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { Handle, Position } from '@vue-flow/core';
 const props = defineProps(['data']);
 const hovered = ref(false);
+const mounted = ref(false);
 const genderClass = props.data.gender === 'female' ? 'node-female' : 'node-male';
+
+// Stagger animation based on optional animIndex from layout
+const animDelay = (props.data.animIndex || 0) * 60;
+
+const nodeStyle = computed(() => ({
+  opacity: mounted.value ? 1 : 0,
+  transform: mounted.value
+    ? (hovered.value ? 'translateY(-3px) scale(1.02)' : 'scale(1)')
+    : 'scale(0.3) translateY(20px)',
+  transition: mounted.value
+    ? 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+    : `opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) ${animDelay}ms, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) ${animDelay}ms`,
+}));
+
+onMounted(() => {
+  requestAnimationFrame(() => {
+    mounted.value = true;
+  });
+});
 </script>
 
 <style scoped>
@@ -36,13 +64,9 @@ const genderClass = props.data.gender === 'female' ? 'node-female' : 'node-male'
   min-width: 180px;
   max-width: 200px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(12px);
-}
-
-.family-node:hover {
-  transform: translateY(-3px) scale(1.02);
-  filter: brightness(1.2);
+  position: relative;
+  will-change: transform, opacity;
 }
 
 .node-body {
@@ -102,11 +126,6 @@ const genderClass = props.data.gender === 'female' ? 'node-female' : 'node-male'
   border: 1.5px solid rgba(96, 165, 250, 0.4);
   color: #60a5fa;
 }
-.node-male:hover {
-  box-shadow:
-    0 0 0 1px rgba(96, 165, 250, 0.3),
-    0 8px 32px rgba(96, 165, 250, 0.25);
-}
 
 /* Female theme */
 .node-female {
@@ -123,10 +142,50 @@ const genderClass = props.data.gender === 'female' ? 'node-female' : 'node-male'
   border: 1.5px solid rgba(244, 114, 182, 0.4);
   color: #f472b6;
 }
-.node-female:hover {
+
+/* ═══ Highlighted state (relation path) ═══ */
+.highlighted.node-male {
+  border-color: rgba(250, 204, 21, 0.8) !important;
   box-shadow:
-    0 0 0 1px rgba(244, 114, 182, 0.3),
-    0 8px 32px rgba(244, 114, 182, 0.25);
+    0 0 0 2px rgba(250, 204, 21, 0.3),
+    0 0 30px rgba(250, 204, 21, 0.25),
+    0 4px 24px rgba(96, 165, 250, 0.15) !important;
+}
+.highlighted.node-female {
+  border-color: rgba(250, 204, 21, 0.8) !important;
+  box-shadow:
+    0 0 0 2px rgba(250, 204, 21, 0.3),
+    0 0 30px rgba(250, 204, 21, 0.25),
+    0 4px 24px rgba(244, 114, 182, 0.15) !important;
+}
+
+/* Pulsing glow animation for highlighted nodes */
+.pulse-glow {
+  animation: pulseGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 6px rgba(250, 204, 21, 0.3));
+  }
+  50% {
+    filter: brightness(1.15) drop-shadow(0 0 18px rgba(250, 204, 21, 0.5));
+  }
+}
+
+/* Gold highlight ring */
+.highlight-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 20px;
+  border: 2px solid rgba(250, 204, 21, 0.4);
+  pointer-events: none;
+  animation: ringPulse 2s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
 }
 
 .invisible-handle {

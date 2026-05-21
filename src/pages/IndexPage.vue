@@ -181,7 +181,7 @@ import { useFamilyStore } from 'src/stores/familyStore';
 import FamilyNode from 'src/components/FamilyNode.vue';
 import CoupleJunction from 'src/components/CoupleJunction.vue';
 import { computeLayout } from 'src/components/layoutEngine';
-import { getRelationship } from 'src/components/relationFinder';
+import { getRelationship, getPathBetween } from 'src/components/relationFinder';
 import { useQuasar } from 'quasar';
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
@@ -220,6 +220,7 @@ function resetForm() {
 const tableFilter = ref('');
 const relationMode = ref(false);
 const selectedNodes = ref([]);
+const highlightedPath = ref([]);
 const language = ref('en'); // 'en' or 'hi'
 
 const genderOpts = [{ label: '👨 Male', value: 'male' }, { label: '👩 Female', value: 'female' }];
@@ -233,7 +234,50 @@ const columns = [
 ];
 
 // ─── Layout (recomputed reactively whenever members change) ───
-const layoutResult = computed(() => computeLayout(store.members));
+const baseLayout = computed(() => computeLayout(store.members));
+
+// Overlay highlighted state on nodes + edges
+const layoutResult = computed(() => {
+  const { nodes, edges } = baseLayout.value;
+  const pathIds = new Set(highlightedPath.value);
+
+  // Build a set of junction IDs that connect highlighted members
+  const junctionSet = new Set();
+  if (pathIds.size > 0) {
+    nodes.forEach(n => {
+      if (n.type === 'junctionNode') {
+        // A junction connects two spouses; if either spouse is in path, include the junction
+        const connectedEdges = edges.filter(e => e.source === n.id || e.target === n.id);
+        const connectedMembers = connectedEdges.map(e => e.source === n.id ? e.target : e.source);
+        const anyInPath = connectedMembers.some(id => pathIds.has(id));
+        if (anyInPath) junctionSet.add(n.id);
+      }
+    });
+  }
+
+  const allHighlighted = new Set([...pathIds, ...junctionSet]);
+
+  const enhancedNodes = nodes.map(n => ({
+    ...n,
+    data: { ...n.data, highlighted: pathIds.has(n.id) },
+  }));
+
+  const enhancedEdges = edges.map(e => {
+    const srcIn = allHighlighted.has(e.source);
+    const tgtIn = allHighlighted.has(e.target);
+    // Highlight edge if both endpoints are in the highlighted set
+    if (srcIn && tgtIn && pathIds.size > 0) {
+      return {
+        ...e,
+        animated: true,
+        style: { stroke: '#facc15', strokeWidth: 3, filter: 'drop-shadow(0 0 6px rgba(250,204,21,0.5))' },
+      };
+    }
+    return e;
+  });
+
+  return { nodes: enhancedNodes, edges: enhancedEdges };
+});
 
 // ─── Form helpers ───
 
@@ -283,6 +327,10 @@ function onNodeClick({ node }) {
       const personB = store.members.find(m => m.id === b);
       const result = getRelationship(store.members, a, b, language.value);
 
+      // Highlight the connecting path on the tree
+      const pathNodeIds = getPathBetween(store.members, a, b);
+      highlightedPath.value = pathNodeIds;
+
       let msgHtml = '';
       if (language.value === 'hi') {
         msgHtml = `<div style="text-align:center;padding:12px 0">
@@ -329,6 +377,9 @@ function onNodeClick({ node }) {
         title: '🔗 Relationship Found',
         message: msgHtml,
         html: true, dark: true, ok: { color: 'purple-8', label: 'Done', unelevated: true },
+      }).onDismiss(() => {
+        // Clear highlight after dialog closes (with a short delay for visual effect)
+        setTimeout(() => { highlightedPath.value = []; }, 800);
       });
       selectedNodes.value = [];
       relationMode.value = false;
