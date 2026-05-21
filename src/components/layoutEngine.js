@@ -18,7 +18,77 @@ const V_GAP = 120;      // vertical gap between generations
 const SPOUSE_GAP = 80;  // gap between spouses (inside the couple)
 const JUNCTION_SIZE = 12;
 
-export function computeLayout(members) {
+export function getInitialCollapsedNodes(members, maxDepth) {
+  if (!members || members.length === 0) return new Set();
+
+  const byId = {};
+  members.forEach(m => { byId[m.id] = m; });
+
+  const roots = members.filter(m => {
+    if (m.parentId && byId[m.parentId]) return false;
+    if (m.spouseId && byId[m.spouseId]) {
+      const spouse = byId[m.spouseId];
+      if (spouse.parentId && byId[spouse.parentId]) return false;
+    }
+    return true;
+  });
+
+  const childrenOf = {};
+  members.forEach(m => {
+    if (m.parentId && byId[m.parentId]) {
+      const pid = m.parentId;
+      if (!childrenOf[pid]) childrenOf[pid] = [];
+      childrenOf[pid].push(m.id);
+    }
+  });
+
+  const level = {};
+  const queue = [];
+  
+  roots.forEach(r => {
+    if (level[r.id] === undefined) {
+      level[r.id] = 0;
+      queue.push(r.id);
+    }
+  });
+
+  let head = 0;
+  while (head < queue.length) {
+    const id = queue[head++];
+    const currLevel = level[id];
+    const m = byId[id];
+
+    if (m.spouseId && byId[m.spouseId] && level[m.spouseId] === undefined) {
+      level[m.spouseId] = currLevel;
+      queue.push(m.spouseId);
+    }
+
+    const kids = childrenOf[id] || [];
+    kids.forEach(kidId => {
+      if (level[kidId] === undefined) {
+        level[kidId] = currLevel + 1;
+        queue.push(kidId);
+      }
+    });
+  }
+
+  const collapsed = new Set();
+  members.forEach(m => {
+    const l = level[m.id] !== undefined ? level[m.id] : 0;
+    if (l >= maxDepth) {
+      // Only collapse if they actually have children to hide
+      const hasKids = (childrenOf[m.id] && childrenOf[m.id].length > 0) ||
+                      (m.spouseId && childrenOf[m.spouseId] && childrenOf[m.spouseId].length > 0);
+      if (hasKids) {
+        collapsed.add(m.id);
+      }
+    }
+  });
+
+  return collapsed;
+}
+
+export function computeLayout(members, collapsedIds = new Set()) {
   if (!members || members.length === 0) return { nodes: [], edges: [], junctions: [] };
 
   // Build lookup maps
@@ -99,27 +169,23 @@ export function computeLayout(members) {
       queue.push(m.spouseId);
     }
 
-    // Process children at next level
-    const kids = childrenOf[id] || [];
-    kids.forEach(kidId => {
-      if (level[kidId] === undefined) {
-        level[kidId] = currLevel + 1;
-        queue.push(kidId);
-      }
-    });
-  }
-
-  // Handle any unvisited members (disconnected)
-  members.forEach(m => {
-    if (level[m.id] === undefined) {
-      level[m.id] = 0;
-      visited.add(m.id);
+    // Process children at next level if not collapsed
+    const isCollapsed = collapsedIds.has(id) || (m.spouseId && collapsedIds.has(m.spouseId));
+    if (!isCollapsed) {
+      const kids = childrenOf[id] || [];
+      kids.forEach(kidId => {
+        if (level[kidId] === undefined) {
+          level[kidId] = currLevel + 1;
+          queue.push(kidId);
+        }
+      });
     }
-  });
+  }
 
   // Group members by level
   const levels = {};
   members.forEach(m => {
+    if (level[m.id] === undefined) return; // Skip hidden nodes
     const l = level[m.id] || 0;
     if (!levels[l]) levels[l] = [];
     levels[l].push(m.id);
@@ -259,20 +325,30 @@ export function computeLayout(members) {
   });
 
   // Build final node list (with animation index based on level for staggered entrance)
-  const nodes = members.map((m, idx) => ({
-    id: m.id,
-    type: 'familyNode',
-    position: positions[m.id] || { x: 0, y: 0 },
-    data: {
-      label: m.name,
-      gender: m.gender,
-      place: m.place,
-      phone: m.phone,
-      animIndex: (level[m.id] || 0) * 3 + idx % 5,
-      highlighted: false,
-    },
-    draggable: false,
-  }));
+  const nodes = [];
+  members.forEach((m, idx) => {
+    if (level[m.id] === undefined) return; // Skip hidden nodes
+
+    const hasKids = (childrenOf[m.id] && childrenOf[m.id].length > 0) ||
+                    (m.spouseId && childrenOf[m.spouseId] && childrenOf[m.spouseId].length > 0);
+
+    nodes.push({
+      id: m.id,
+      type: 'familyNode',
+      position: positions[m.id] || { x: 0, y: 0 },
+      data: {
+        label: m.name,
+        gender: m.gender,
+        place: m.place,
+        phone: m.phone,
+        animIndex: (level[m.id] || 0) * 3 + idx % 5,
+        highlighted: false,
+        hasChildren: hasKids,
+        isCollapsed: collapsedIds.has(m.id) || (m.spouseId && collapsedIds.has(m.spouseId))
+      },
+      draggable: false,
+    });
+  });
 
   // Add junction nodes
   junctions.forEach(j => {
@@ -296,8 +372,10 @@ export function computeLayout(members) {
   });
 
   members.forEach(m => {
+    if (level[m.id] === undefined) return; // Skip edges for hidden nodes
+
     // Parent -> child edges
-    if (m.parentId && byId[m.parentId]) {
+    if (m.parentId && byId[m.parentId] && level[m.parentId] !== undefined) {
       const juncId = junctionMap[m.parentId];
       if (juncId) {
         edges.push({

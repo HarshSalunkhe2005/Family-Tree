@@ -23,6 +23,15 @@
     <!-- Highlight glow overlay -->
     <div v-if="data.highlighted" class="highlight-ring" />
 
+    <!-- Collapse/Expand toggle -->
+    <div
+      v-if="data.hasChildren"
+      class="collapse-toggle"
+      @click.stop="data.onToggleCollapse?.()"
+    >
+      <q-icon :name="data.isCollapsed ? 'add' : 'remove'" size="14px" />
+    </div>
+
     <Handle type="source" :position="Position.Bottom" id="bottom" class="invisible-handle" />
     <Handle type="source" :position="Position.Right" id="right" class="invisible-handle" />
     <Handle type="target" :position="Position.Left" id="left" class="invisible-handle" />
@@ -111,6 +120,33 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+.collapse-toggle {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  background: #1e293b;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  color: #e2e8f0;
+}
+
+.collapse-toggle:hover {
+  background: #334155;
+  border-color: #a78bfa;
+  color: #a78bfa;
+  transform: translateX(-50%) scale(1.15);
+}
+
 /* Male theme */
 .node-male {
   background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
@@ -157,6 +193,11 @@ onMounted(() => {
     0 0 0 2px rgba(250, 204, 21, 0.3),
     0 0 30px rgba(250, 204, 21, 0.25),
     0 4px 24px rgba(244, 114, 182, 0.15) !important;
+}
+
+.highlighted .collapse-toggle {
+  border-color: rgba(250, 204, 21, 0.8);
+  color: #facc15;
 }
 
 /* Pulsing glow animation for highlighted nodes */

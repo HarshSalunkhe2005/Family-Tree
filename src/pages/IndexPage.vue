@@ -174,13 +174,13 @@
 </template>
 
 <script setup>
-import { ref, computed, markRaw, nextTick } from 'vue';
+import { ref, computed, markRaw, nextTick, watch } from 'vue';
 import { VueFlow, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import { useFamilyStore } from 'src/stores/familyStore';
 import FamilyNode from 'src/components/FamilyNode.vue';
 import CoupleJunction from 'src/components/CoupleJunction.vue';
-import { computeLayout } from 'src/components/layoutEngine';
+import { computeLayout, getInitialCollapsedNodes } from 'src/components/layoutEngine';
 import { getRelationship, getPathBetween } from 'src/components/relationFinder';
 import { useQuasar } from 'quasar';
 import '@vue-flow/core/dist/style.css';
@@ -233,8 +233,36 @@ const columns = [
   { name: 'actions', label: '', field: 'id', align: 'center' },
 ];
 
+const collapsedNodes = ref(new Set());
+
+watch(() => store.members.length, (newLen, oldLen) => {
+  if (newLen > 0 && (oldLen === 0 || oldLen === undefined)) {
+    // Collapse everything beyond Gen 2 (maxDepth = 1)
+    collapsedNodes.value = getInitialCollapsedNodes(store.members, 1);
+  } else if (newLen === 0) {
+    collapsedNodes.value = new Set();
+  }
+}, { immediate: true });
+
 // ─── Layout (recomputed reactively whenever members change) ───
-const baseLayout = computed(() => computeLayout(store.members));
+const baseLayout = computed(() => {
+  const layout = computeLayout(store.members, collapsedNodes.value);
+  layout.nodes.forEach(n => {
+    if (n.type === 'familyNode') {
+      n.data.onToggleCollapse = () => {
+        const id = n.id;
+        const newSet = new Set(collapsedNodes.value);
+        if (newSet.has(id)) {
+          newSet.delete(id);
+        } else {
+          newSet.add(id);
+        }
+        collapsedNodes.value = newSet;
+      };
+    }
+  });
+  return layout;
+});
 
 // Overlay highlighted state on nodes + edges
 const layoutResult = computed(() => {

@@ -56,3 +56,6 @@ file_hierarchy.txt
 # Lock files (optional — uncomment if using a different package manager)
 # yarn.lock
 # pnpm-lock.yaml
+
+# Personal Data Files
+*-family.json
