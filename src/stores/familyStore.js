@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
+import defaultFamily from '../../salunkhe-family.json';
 
 export const useFamilyStore = defineStore('family', () => {
-  const members = ref(JSON.parse(localStorage.getItem('family-tree-data')) || []);
+  const members = ref(JSON.parse(localStorage.getItem('family-tree-data')) || defaultFamily);
 
   watch(members, (val) => {
     localStorage.setItem('family-tree-data', JSON.stringify(val));
