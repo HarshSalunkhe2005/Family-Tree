@@ -251,12 +251,19 @@ const baseLayout = computed(() => {
     if (n.type === 'familyNode') {
       n.data.onToggleCollapse = () => {
         const id = n.id;
+        const member = store.members.find(m => m.id === id);
+        const spouseId = member?.spouseId;
+        
         const newSet = new Set(collapsedNodes.value);
-        if (newSet.has(id)) {
+        const isCollapsed = newSet.has(id) || (spouseId && newSet.has(spouseId));
+        
+        if (isCollapsed) {
           newSet.delete(id);
+          if (spouseId) newSet.delete(spouseId);
         } else {
           newSet.add(id);
         }
+        
         collapsedNodes.value = newSet;
       };
     }

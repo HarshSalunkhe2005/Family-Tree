@@ -26,10 +26,11 @@
     <!-- Collapse/Expand toggle -->
     <div
       v-if="data.hasChildren"
-      class="collapse-toggle"
+      class="collapse-toggle nodrag"
+      @mousedown.stop
       @click.stop="data.onToggleCollapse?.()"
     >
-      <q-icon :name="data.isCollapsed ? 'add' : 'remove'" size="14px" />
+      <q-icon :name="data.isCollapsed ? 'add' : 'remove'" size="16px" />
     </div>
 
     <Handle type="source" :position="Position.Bottom" id="bottom" class="invisible-handle" />
@@ -122,11 +123,11 @@ onMounted(() => {
 
 .collapse-toggle {
   position: absolute;
-  bottom: -12px;
+  bottom: -14px;
   left: 50%;
   transform: translateX(-50%);
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   background: #1e293b;
   border: 1.5px solid rgba(148, 163, 184, 0.4);
   border-radius: 50%;
@@ -134,7 +135,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 10;
+  z-index: 50;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   color: #e2e8f0;
@@ -235,5 +236,6 @@ onMounted(() => {
   background: transparent !important;
   border: none !important;
   opacity: 0 !important;
+  pointer-events: none !important;
 }
 </style>
