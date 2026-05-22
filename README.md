@@ -1,6 +1,11 @@
 # Family Tree Desktop Application 🌳
 
-A modern, highly deterministic, and mathematically precise family tree visualization tool built with Quasar Framework, Vue 3, and Electron. It features advanced bidirectional graph-traversal kinship detection to calculate relationships accurately in English, Hindi, and Marathi.
+![Vue.js](https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vue.js&logoColor=4FC08D)
+![Quasar](https://img.shields.io/badge/Quasar-1976D2?style=for-the-badge&logo=quasar&logoColor=white)
+![Electron.js](https://img.shields.io/badge/Electron-191970?style=for-the-badge&logo=Electron&logoColor=white)
+![Pinia](https://img.shields.io/badge/Pinia-F6D365?style=for-the-badge&logo=vue.js&logoColor=black)
+
+A modern, highly deterministic, and mathematically precise family tree visualization tool built with Quasar Framework, Vue 3, and Electron. It features advanced bidirectional graph-traversal kinship detection to calculate relationships accurately in English, Hindi, and Marathi, and is packaged as a completely standalone Windows executable.
 
 ## 🌟 Key Features
 
@@ -19,6 +24,7 @@ The entire family tree is visually constructed using a custom deterministic math
 - Calculates recursive "bounding-box" widths for entire subtrees.
 - Ensures all children are perfectly centered below their specific parent-nodes without overlapping cousins or extended families.
 - Edges explicitly route from the exact middle of a spousal junction straight down to descendants.
+- **Smart Expand/Collapse**: Seamlessly hide or reveal generations. Expanding and collapsing branches automatically recalculates the global layout mathematically, preventing any nodes from overlapping.
 
 ### 3. "Bulletproof" Data Integrity
 
@@ -40,8 +46,8 @@ We enforce rigorous validation rules to ensure the family tree data never gets l
 - **Framework**: Vue 3 (Composition API) + Quasar Framework
 - **Visualization**: Vue Flow (`@vue-flow/core`)
 - **Desktop Runtime**: Electron (`quasar build -m electron`)
-- **Styling**: TailwindCSS-inspired Utility Classes + Custom SCSS
-- **Icons**: Material Icons
+- **State Management**: Pinia
+- **Packaging**: Electron-Builder (Portable `.exe`)
 
 ## 🚀 Getting Started
 
@@ -52,20 +58,20 @@ We enforce rigorous validation rules to ensure the family tree data never gets l
    ```bash
    npm install
    ```
-3. Run the development server:
+3. Run the development server (SPA mode):
    ```bash
    npx quasar dev
    ```
 
 ### Building for Desktop (Electron)
 
-To build a production-ready desktop executable (e.g., `.exe` for Windows or `.dmg` for Mac):
+To build a production-ready, standalone portable desktop executable (`.exe` for Windows):
 
 ```bash
 npx quasar build -m electron
 ```
 
-The packaged executable will be available in the `dist/electron` directory.
+The packaged, ready-to-use portable executable will be available in the `dist/electron/Packaged/` directory.
 
 ## 📂 File Architecture Highlight
 
@@ -76,3 +82,4 @@ The packaged executable will be available in the `dist/electron` directory.
 - `src/components/FamilyNode.vue` & `CoupleJunction.vue`: Custom Vue Flow node types for aesthetic rendering.
 
 ---
+*Built with ❤️ for family history.*
