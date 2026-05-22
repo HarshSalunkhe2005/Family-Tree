@@ -1,4 +1,4 @@
-# Family Tree Desktop Application 🌳
+# Family Tree Desktop Application
 
 ![Vue.js](https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vue.js&logoColor=4FC08D)
 ![Quasar](https://img.shields.io/badge/Quasar-1976D2?style=for-the-badge&logo=quasar&logoColor=white)
@@ -7,7 +7,7 @@
 
 A modern, highly deterministic, and mathematically precise family tree visualization tool built with Quasar Framework, Vue 3, and Electron. It features advanced bidirectional graph-traversal kinship detection to calculate relationships accurately in English, Hindi, and Marathi, and is packaged as a completely standalone Windows executable.
 
-## 🌟 Key Features
+## Key Features
 
 ### 1. Advanced Kinship Calculator
 
@@ -41,7 +41,7 @@ We enforce rigorous validation rules to ensure the family tree data never gets l
 - **Local Storage Driven**: Data persists to local storage, keeping the application entirely local and private.
 - **JSON Backup**: Seamlessly export the entire tree to a JSON file for backup or import to another machine.
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Framework**: Vue 3 (Composition API) + Quasar Framework
 - **Visualization**: Vue Flow (`@vue-flow/core`)
@@ -49,7 +49,7 @@ We enforce rigorous validation rules to ensure the family tree data never gets l
 - **State Management**: Pinia
 - **Packaging**: Electron-Builder (Portable `.exe`)
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Development
 
@@ -73,13 +73,10 @@ npx quasar build -m electron
 
 The packaged, ready-to-use portable executable will be available in the `dist/electron/Packaged/` directory.
 
-## 📂 File Architecture Highlight
+## File Architecture Highlight
 
 - `src/pages/IndexPage.vue`: The primary layout, Vue Flow canvas integration, toolbar, and Dialog state logic.
 - `src/components/layoutEngine.js`: The custom recursive mathematical engine used to plot X/Y coordinates for all nodes and edges to avoid intersection.
 - `src/components/relationFinder.js`: The BFS Graph Traversal logic containing the translation engines for English, Hindi, and Marathi kinship algorithms.
 - `src/stores/familyStore.js`: Pinia state management ensuring data integrity and correct cascading deletions.
 - `src/components/FamilyNode.vue` & `CoupleJunction.vue`: Custom Vue Flow node types for aesthetic rendering.
-
----
-*Built with ❤️ for family history.*
