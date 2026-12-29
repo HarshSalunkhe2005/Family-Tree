@@ -1,61 +1,9 @@
-# Dependencies
-node_modules
-
-# Build output
-/dist
-
-# Quasar core related directories
-.quasar
-/quasar.config.*.temporary.compiled*
-
-# Cordova related directories and files
-/src-cordova/node_modules
-/src-cordova/platforms
-/src-cordova/plugins
-/src-cordova/www
-
-# Capacitor related directories and files
-/src-capacitor/www
-/src-capacitor/node_modules
-
-# Log files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Editor directories and files
+.gradle
+build
+.kotlin
 .idea
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.iml
+local.properties
 
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Local environment files
-.env
-.env.local*
-.env.*.local
-
-# Debug / generated files
-file_hierarchy.txt
-
-# Lock files (optional — uncomment if using a different package manager)
-# yarn.lock
-# pnpm-lock.yaml
-
-# Personal Data Files
-*-family.json
+# Family data never belongs in this repository.
+*.json

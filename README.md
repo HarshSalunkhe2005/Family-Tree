@@ -1,82 +1,44 @@
-# Family Tree Desktop Application
+# Family Tree
 
-![Vue.js](https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vue.js&logoColor=4FC08D)
-![Quasar](https://img.shields.io/badge/Quasar-1976D2?style=for-the-badge&logo=quasar&logoColor=white)
-![Electron.js](https://img.shields.io/badge/Electron-191970?style=for-the-badge&logo=Electron&logoColor=white)
-![Pinia](https://img.shields.io/badge/Pinia-F6D365?style=for-the-badge&logo=vue.js&logoColor=black)
+A Windows app that draws your family tree and tells you what any two people are to each other, in English, Hindi and Marathi.
 
-A modern, highly deterministic, and mathematically precise family tree visualization tool built with Quasar Framework, Vue 3, and Electron. It features advanced bidirectional graph-traversal kinship detection to calculate relationships accurately in English, Hindi, and Marathi, and is packaged as a completely standalone Windows executable.
+Ask what Om is to Ravi and it answers "Cousin", "Mamera Bhai (ममेरा भाई)" or "Mame Bhau (मामे भाऊ)", then spells it out: *Om is Ravi's mother's brother's son.*
 
-## Key Features
+**Download:** [latest release](https://github.com/HarshSalunkhe2005/Family-Tree/releases/latest). Run the `.msi`. Windows may warn that the publisher is unknown, because the installer is not signed.
 
-### 1. Advanced Kinship Calculator
+## What it does
 
-The application uses a Breadth-First Search (BFS) graph traversal engine to calculate relationships between any two individuals in the tree.
+- Draws the whole family, including both sides of a marriage. Drag to move, scroll to zoom, click a knot to fold a branch away.
+- Names relations, and highlights the path between the two people.
+- Adds parents, spouses, brothers, sisters and children from a person's panel.
+- Lists everyone in a table you can filter and sort.
+- Undoes and redoes any change (Ctrl+Z, Ctrl+Y). Ctrl+F searches, Ctrl+N adds a person.
+- Saves the tree as a picture, or as a JSON file to share. Files from version 1 open as they are.
 
-- **Path Length Analysis**: Dynamically determines if a relationship is a primary connection (Parent/Spouse/Child) or extended (Cousins, In-laws, Great-Grandparents).
-- **Trilingual Support**: Displays relationships natively in **English**, **Hindi**, and **Marathi**.
-- **Gender-Precise Routing**: In Indian cultures, relationships are gender-specific. The kinship engine determines exact lineage (e.g., distinguishing between a _Dada_ [Father's Father] and _Nana_ [Mother's Father], or _Kaka_ [Father's Brother] and _Mama_ [Mother's Brother]).
+## Your data
 
-### 2. Recursive Bounding-Box Layout Engine
+Everything is in the `Family Tree` folder in your user folder: `family.json`, and the last 20 backups. The app has no network code. The files are not encrypted, so treat them like any other private document.
 
-The entire family tree is visually constructed using a custom deterministic mathematical layout engine.
+A damaged file is never overwritten. The app puts it aside, opens the newest good backup and tells you.
 
-- Calculates recursive "bounding-box" widths for entire subtrees.
-- Ensures all children are perfectly centered below their specific parent-nodes without overlapping cousins or extended families.
-- Edges explicitly route from the exact middle of a spousal junction straight down to descendants.
-- **Smart Expand/Collapse**: Seamlessly hide or reveal generations. Expanding and collapsing branches automatically recalculates the global layout mathematically, preventing any nodes from overlapping.
+## Limits
 
-### 3. "Bulletproof" Data Integrity
+- A person has one spouse at a time, and a child belongs to both. Remarriage and step-children cannot be recorded.
+- Ages are not stored, so Hindi shows "Chacha / Tau" where the word depends on who is older.
+- Distant relatives without a common name in Hindi or Marathi show "Rishtedar" or "Natevaik". The spelled-out line below is still exact.
 
-We enforce rigorous validation rules to ensure the family tree data never gets logically corrupted:
+## Build it
 
-- **Max 1 Parent per Gender**: A child can only have one biological father and one biological mother.
-- **No Orphan Nodes**: Deleting a primary parent seamlessly transfers custody of all children to the surviving spouse.
-- **Spouse Overwrite Protection**: Prevents assigning multiple active spouses to a single node. Adding a new biological parent when one already exists intelligently maps them as a spouse.
-- **Auto-Gender Enforcement**: Dynamically updates UI forms to prompt "Add Husband" / "Add Wife" depending on the target node's gender, automatically enforcing the correct gender to prevent human entry error.
+Needs JDK 21.
 
-### 4. Glassmorphism UI & Export
-
-- Crafted with a modern dark-mode aesthetic featuring blurred backdrops and a futuristic color palette.
-- **Local Storage Driven**: Data persists to local storage, keeping the application entirely local and private.
-- **JSON Backup**: Seamlessly export the entire tree to a JSON file for backup or import to another machine.
-
-## Tech Stack
-
-- **Framework**: Vue 3 (Composition API) + Quasar Framework
-- **Visualization**: Vue Flow (`@vue-flow/core`)
-- **Desktop Runtime**: Electron (`quasar build -m electron`)
-- **State Management**: Pinia
-- **Packaging**: Electron-Builder (Portable `.exe`)
-
-## Getting Started
-
-### Development
-
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Run the development server (SPA mode):
-   ```bash
-   npx quasar dev
-   ```
-
-### Building for Desktop (Electron)
-
-To build a production-ready, standalone portable desktop executable (`.exe` for Windows):
-
-```bash
-npx quasar build -m electron
+```sh
+./gradlew run          # start the app
+./gradlew test         # unit and interface tests
+./gradlew packageMsi   # installer, in build/compose/binaries
 ```
 
-The packaged, ready-to-use portable executable will be available in the `dist/electron/Packaged/` directory.
+Set `FAMILY_TREE_FOLDER` to use a different data folder while developing.
 
-## File Architecture Highlight
+Written in Kotlin with Compose Multiplatform. `core` holds the model, file format, relation names and layout, with no interface code. `ui` draws it.
 
-- `src/pages/IndexPage.vue`: The primary layout, Vue Flow canvas integration, toolbar, and Dialog state logic.
-- `src/components/layoutEngine.js`: The custom recursive mathematical engine used to plot X/Y coordinates for all nodes and edges to avoid intersection.
-- `src/components/relationFinder.js`: The BFS Graph Traversal logic containing the translation engines for English, Hindi, and Marathi kinship algorithms.
-- `src/stores/familyStore.js`: Pinia state management ensuring data integrity and correct cascading deletions.
-- `src/components/FamilyNode.vue` & `CoupleJunction.vue`: Custom Vue Flow node types for aesthetic rendering.
+Fonts: Yatra One and Mukta, under the SIL Open Font License (in `src/main/resources/fonts`).
