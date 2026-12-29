@@ -24,12 +24,6 @@ class Family(val people: List<Person>) {
     fun siblings(p: Person): List<Person> =
         byId[p.parentId]?.let { children(it) }.orEmpty().filter { it.id != p.id }
 
-    /** The surname most people share, for the title. */
-    fun surname(): String? = people
-        .mapNotNull { it.name.trim().split(Regex("\\s+")).takeIf { words -> words.size > 1 }?.last() }
-        .groupingBy { it }.eachCount()
-        .maxByOrNull { it.value }?.takeIf { it.value > 1 }?.key
-
     /** Relatives that can still be added to [p]: one of each parent, one spouse. */
     fun canAdd(p: Person): Set<Relative> = buildSet {
         val parentGenders = parents(p).map { it.gender }

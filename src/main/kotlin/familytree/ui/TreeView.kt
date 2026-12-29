@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import familytree.core.Family
 import familytree.core.Gender
@@ -110,8 +111,11 @@ fun TreeView(state: AppState, modifier: Modifier = Modifier) {
     // Until someone moves the tree themselves, it stays fitted as the window changes.
     var fitted by remember { mutableStateOf(false) }
 
+    // Big trees open large enough to read. The Fit button shows all of it.
+    var smallest by remember { mutableStateOf(0.45f) }
+
     suspend fun fit(animated: Boolean) {
-        val scale = minOf(size.width / (layout.width * density), size.height / (layout.height * density), 1f).coerceAtLeast(Camera.MIN)
+        val scale = minOf(size.width / (layout.width * density), size.height / (layout.height * density), 1f).coerceAtLeast(smallest)
         val spare = Offset(size.width - layout.width * density * scale, size.height - layout.height * density * scale)
         fitted = true
         camera.moveTo(scale, spare / 2f, animated)
@@ -160,11 +164,13 @@ fun TreeView(state: AppState, modifier: Modifier = Modifier) {
                 )
             }
         }
+        val far by remember { derivedStateOf { camera.scale < 0.6f } }
         TreeSheet(
             state.family, layout, visible.cards, visible.knots, path,
             selected = if (state.comparing) listOfNotNull(state.firstId, state.secondId).toSet() else setOfNotNull(state.selectedId),
             onPerson = { state.select(it) },
             onFold = state::toggleFold,
+            far = far,
             modifier = Modifier.graphicsLayer {
                 transformOrigin = TransformOrigin(0f, 0f)
                 scaleX = camera.scale
@@ -177,7 +183,7 @@ fun TreeView(state: AppState, modifier: Modifier = Modifier) {
         Row(Modifier.align(Alignment.BottomStart).padding(20.dp), Arrangement.spacedBy(6.dp)) {
             Press({ fitted = false; camera.zoomAt(centre, 1 / 1.25f) }, tone = Tone.OnCloth) { Text("Zoom out") }
             Press({ fitted = false; camera.zoomAt(centre, 1.25f) }, tone = Tone.OnCloth) { Text("Zoom in") }
-            Press({ scope.launch { fit(true) } }, tone = Tone.OnCloth) { Text("Fit") }
+            Press({ smallest = Camera.MIN; scope.launch { fit(true) } }, tone = Tone.OnCloth) { Text("Fit") }
             if (layout.knots.any { it.children > 0 }) {
                 val anyFolded = state.collapsed.isNotEmpty()
                 Press({ if (anyFolded) state.collapsed = emptySet() else state.foldAll() }, tone = Tone.OnCloth) {
@@ -202,6 +208,7 @@ fun TreeSheet(
     onPerson: (String) -> Unit,
     onFold: (String) -> Unit,
     modifier: Modifier = Modifier,
+    far: Boolean = false,
 ) {
     val pairs = remember(path) { path.zipWithNext().flatMap { (a, b) -> listOf(a to b, b to a) }.toSet() }
     // A route through two siblings runs over both of their threads.
@@ -213,7 +220,7 @@ fun TreeSheet(
     Layout(
         content = {
             for ((person, _) in spots) key(person.id) {
-                Slip(person, person.id in selected, person.id in path) { onPerson(person.id) }
+                Slip(person, person.id in selected, person.id in path, far) { onPerson(person.id) }
             }
             for (knot in knots) key(knot.unit) { KnotMark(knot) { onFold(knot.unit) } }
         },
@@ -255,9 +262,9 @@ private fun DrawScope.marriage(k: TreeLayout.Knot) {
     drawLine(Ink.Thread, Offset((k.x - half).dp.toPx(), k.y.dp.toPx()), Offset((k.x + half).dp.toPx(), k.y.dp.toPx()), 2.dp.toPx())
 }
 
-/** A slip of paper with a name on it. */
+/** A slip of paper with a name on it. From [far] away the name fills the slip. */
 @Composable
-private fun Slip(person: Person, selected: Boolean, onPath: Boolean, onClick: () -> Unit) {
+private fun Slip(person: Person, selected: Boolean, onPath: Boolean, far: Boolean, onClick: () -> Unit) {
     val back by animateColorAsState(if (selected) Ink.Turmeric else Ink.Paper)
     val shape = RoundedCornerShape(4.dp)
     Column(
@@ -265,9 +272,16 @@ private fun Slip(person: Person, selected: Boolean, onPath: Boolean, onClick: ()
             .then(if (onPath) Modifier.border(4.dp, Ink.Turmeric, shape) else Modifier)
             .clickable(onClickLabel = "Select", onClick = onClick)
             .semantics(mergeDescendants = true) { this.selected = selected }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = if (far) 8.dp else 14.dp),
         Arrangement.Center,
     ) {
+        if (far) {
+            Text(
+                person.name, color = Ink.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 23.sp, lineHeight = 27.sp),
+            )
+            return@Column
+        }
         Text(person.name, style = MaterialTheme.typography.titleMedium, color = Ink.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             person.place.ifEmpty { if (person.gender == Gender.MALE) "Male" else "Female" },

@@ -21,7 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+          # No cache: this job also builds the released installer.
       - run: ./gradlew test packageMsi --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      actions: read
+      contents: write # create the release
+      actions: read # download the installer built above
     steps:
       - name: Publish the installer
         env:

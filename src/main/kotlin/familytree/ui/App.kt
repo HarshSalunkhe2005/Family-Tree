@@ -97,9 +97,8 @@ private fun TopBar(state: AppState, files: FileActions, search: FocusRequester) 
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
     ) {
-        val surname = state.family.surname()
         Text(
-            if (surname == null) "Family Tree" else "The ${surname}s",
+            "Family Tree",
             Modifier.semantics { heading() }.weight(1f), Ink.Paper,
             style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )

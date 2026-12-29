@@ -60,11 +60,14 @@ class AppTest {
         waitForIdle()
         assertEquals(listOf("Asha Rao", "Vijay Rao"), onDisk().people.map { it.name })
         assertEquals("Vijay Rao", state.selected?.name)
-        onNodeWithText("The Raos").assertExists()
+        onNodeWithText("Family Tree").assertExists()
     }
 
     @Test fun `find a relation by clicking two people`() = app(sample()) { state ->
         shot("tree")
+        press("Fit")
+        waitForIdle()
+        shot("fit")
         press("Find a relation")
         onNode(hasText("Mamason Patil") and hasClickAction()).performClick()
         onNode(hasText("Ravi Patil") and hasClickAction()).performClick()

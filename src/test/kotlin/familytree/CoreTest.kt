@@ -146,11 +146,6 @@ class FamilyTest {
         assertFailsWith<FamilyError> { sample().update("ravi", d("Ravi", F)) }
         assertEquals(F, sample().update("pota", d("Pota", F))["pota"]!!.gender)
     }
-
-    @Test fun `surname is the shared one`() {
-        assertEquals("Patil", sample().surname())
-        assertNull(Family.EMPTY.surname())
-    }
 }
 
 class FileTest {
